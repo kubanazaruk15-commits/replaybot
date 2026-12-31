@@ -1,0 +1,68 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "mac": "2.2091"
+  },
+  "id": "yourname.replaybot",
+  "name": "Replay Bot",
+  "version": "v1.0.0",
+  "developer": "yourname",
+  "description": "Record and replay inputs, with speed control and frame advance.",
+  "settings": {
+    "speed": {
+      "type": "float",
+      "name": "Slow speed",
+      "default": 0.5,
+      "min": 0.05,
+      "max": 1.0
+    },
+    "record": {
+      "type": "keybind",
+      "name": "Record",
+      "default": "F6"
+    },
+    "play": {
+      "type": "keybind",
+      "name": "Play",
+      "default": "F7"
+    },
+    "slow": {
+      "type": "keybind",
+      "name": "Toggle slow speed",
+      "default": "F8"
+    },
+    "freeze": {
+      "type": "keybind",
+      "name": "Toggle frame advance",
+      "default": "F9"
+    },
+    "step": {
+      "type": "keybind",
+      "name": "Step one frame",
+      "default": "F10"
+    },
+    "clickbot": {
+      "type": "bool",
+      "name": "Clickbot",
+      "default": true
+    },
+    "click-pack": {
+      "type": "string",
+      "name": "Folder z dźwiękami",
+      "default": "default"
+    },
+    "click-volume": {
+      "type": "float",
+      "name": "Głośność kliknięć",
+      "default": 1.0,
+      "min": 0.0,
+      "max": 2.0
+    }
+  },
+  "resources": {
+    "files": [
+      "resources/*.wav"
+    ]
+  }
+}
