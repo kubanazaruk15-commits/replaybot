@@ -3,6 +3,7 @@
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/CCScheduler.hpp>
+#include <asp/fs/std.hpp>
 #include <fstream>
 #include <map>
 
@@ -24,7 +25,7 @@ static void notify(std::string const& text) {
 
 static std::filesystem::path replayPath() {
     int id = PlayLayer::get()->m_level->m_levelID.value();
-    return Mod::get()->getSaveDir() / (std::to_string(id) + ".rpl");
+    return Mod::get()->getSaveDir().toStdPath() / (std::to_string(id) + ".rpl");
 }
 
 static void save() {
@@ -45,21 +46,21 @@ static bool load() {
 static void playClick(bool down) {
     auto mod = Mod::get();
     if (!mod->getSettingValue<bool>("clickbot")) return;
-    auto dir = mod->getConfigDir() / "clicks" / mod->getSettingValue<std::string>("click-pack");
+    auto dir = mod->getConfigDir().toStdPath() / "clicks" / mod->getSettingValue<std::string>("click-pack");
     std::string prefix = down ? "click" : "release";
     std::vector<std::filesystem::path> sounds;
     auto collect = [&](std::filesystem::path const& from) {
         std::error_code error;
         for (auto const& entry : std::filesystem::directory_iterator(from, error))
-            if (geode::utils::string::pathToString(entry.path().filename()).starts_with(prefix))
+            if (asp::fs::Path::fromStdPath(entry.path().filename()).string().starts_with(prefix))
                 sounds.push_back(entry.path());
     };
     collect(dir);
-    if (sounds.empty()) collect(mod->getResourcesDir());  // bundled sounds
+    if (sounds.empty()) collect(mod->getResourcesDir().toStdPath());  // bundled sounds
     if (sounds.empty()) return;
     auto const& sound = sounds[std::rand() % sounds.size()];
     float volume = static_cast<float>(mod->getSettingValue<double>("click-volume"));
-    FMODAudioEngine::sharedEngine()->playEffect(geode::utils::string::pathToString(sound), 1.f, 0.f, volume);
+    FMODAudioEngine::sharedEngine()->playEffect(std::string(asp::fs::Path::fromStdPath(sound).string()), 1.f, 0.f, volume);
 }
 
 class $modify(BotGame, GJBaseGameLayer) {
@@ -150,7 +151,7 @@ static void bind(std::string const& key, std::function<void()> action, bool allo
 
 $execute {
     std::error_code error;
-    std::filesystem::create_directories(Mod::get()->getConfigDir() / "clicks" / "default", error);
+    std::filesystem::create_directories(Mod::get()->getConfigDir().toStdPath() / "clicks" / "default", error);
     bind("record", [] {
         if (g_mode == Mode::Record) {
             save(); g_mode = Mode::Off; notify("Replay saved");
